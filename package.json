@@ -1,0 +1,14 @@
+{
+  "name": "tidefall",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env.local server.js",
+    "test": "node --test",
+    "start:shared": "node --env-file=../sequence/.env.local server.js"
+  },
+  "dependencies": {
+    "pusher": "5.2.0",
+    "pusher-js": "8.4.0-rc2"
+  }
+}
