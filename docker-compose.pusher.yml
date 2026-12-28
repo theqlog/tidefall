@@ -1,0 +1,13 @@
+services:
+  tidefall:
+    environment:
+      NEXT_PUBLIC_PUSHER_APP_KEY: ${NEXT_PUBLIC_PUSHER_APP_KEY:?Set NEXT_PUBLIC_PUSHER_APP_KEY for Pusher}
+      NEXT_PUBLIC_PUSHER_APP_CLUSTER: ${NEXT_PUBLIC_PUSHER_APP_CLUSTER:?Set NEXT_PUBLIC_PUSHER_APP_CLUSTER for Pusher}
+      PUSHER_APP_ID: ${PUSHER_APP_ID:?Set PUSHER_APP_ID for Pusher}
+      PUSHER_APP_SECRET_FILE: /run/secrets/pusher_app_secret
+    secrets:
+      - pusher_app_secret
+
+secrets:
+  pusher_app_secret:
+    environment: PUSHER_APP_SECRET
