@@ -46,9 +46,17 @@
         <div id="notice" role="status"></div>
       </aside>
     </main>
-    <dialog>
+    <dialog aria-labelledby="guideTitle">
       <button id="close" aria-label="Close">×</button><small>Field guide</small>
-      <h2>How to play</h2>
+      <h2 id="guideTitle">How to play</h2>
+      <div id="lessons" role="group" aria-label="Move examples">
+        <button>Slide</button><button>Sidestep</button><button>Push</button>
+      </div>
+      <svg id="demo" viewBox="0 0 348 126" aria-hidden="true"></svg>
+      <div class="demo-footer">
+        <span id="caption" aria-live="polite"></span>
+        <button id="replay">Replay</button>
+      </div>
       <p>
         <b>Black moves first.</b> Tap one marble or select up to three neighbors
         in a straight line. Tap a highlighted arrow to move one space. Tap a

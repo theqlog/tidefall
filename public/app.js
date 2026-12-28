@@ -59,8 +59,85 @@ $("sound").onclick = () => {
   speaker();
   clickSound();
 };
-$("help").onclick = () => document.querySelector("dialog").showModal();
-$("close").onclick = () => document.querySelector("dialog").close();
+const guide = document.querySelector("dialog");
+const lessons = [...$("lessons").children];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let lesson = 0;
+$("help").onclick = () => {
+  guide.showModal();
+  guide.scrollTop = 0;
+  showMove(0);
+};
+$("close").onclick = () => guide.close();
+guide.onclose = () => $("demo").replaceChildren();
+lessons.forEach((button, i) => (button.onclick = () => showMove(i)));
+$("replay").onclick = () =>
+  showMove(lesson, $("replay").textContent === "After");
+
+function showMove(index, after = false) {
+  lesson = index;
+  lessons.forEach((button, i) =>
+    button.setAttribute("aria-pressed", i === index),
+  );
+  $("caption").textContent = [
+    "Slide two black marbles one space to the right.",
+    "Shift all three diagonally into clear spaces.",
+    "Three push two. The last white marble falls off the edge.",
+  ][index];
+  const side = index === 1,
+    push = index === 2;
+  const count = index === 0 ? 2 : 3;
+  const dx = side ? 29 : 58,
+    dy = side ? 50 : 0;
+  const x = push ? 29 : side ? 101 : 116,
+    y = side ? 38 : 63;
+  const row = (left, top, length) =>
+    Array.from(
+      { length },
+      (_, i) =>
+        `<g transform="translate(${left + i * 58} ${top})">${circle(26, "url(#lip)")}${circle(24, "url(#pit)")}</g>`,
+    ).join("");
+  const stone = (i, color) =>
+    `<g transform="translate(${x + i * 58} ${y})"><use href="#marble${color}"/>${color === 1 ? '<circle r="26" fill="none" stroke="#73ffe1" stroke-width="3"/>' : ""}</g>`;
+  $("demo").innerHTML = `
+    ${push ? '<path fill="#071c27" d="M294 0H348V126H294Z"/><path stroke="#f3cb86" stroke-width="4" d="M294 0V126"/>' : ""}
+    ${row(x, y, push ? 5 : 3)}
+    ${side ? row(x + dx, y + dy, 3) : ""}
+    <g id="demoLine">
+      ${Array.from({ length: count }, (_, i) => stone(i, 1)).join("")}
+      ${push ? stone(3, 2) + '<g id="depart">' + stone(4, 2) + "</g>" : ""}
+    </g>
+    <g id="direction" transform="translate(${side ? x + 58 + dx : x + 116} ${y + dy}) rotate(${side ? 60 : 0})">
+      ${circle(17, "#83ffe1")}
+      <path d="M-9 0H9M1 -8L9 0L1 8" fill="none" stroke="#062935" stroke-width="4"/>
+    </g>`;
+  const destination = `translate(${dx}px,${dy}px)`;
+  if (reducedMotion.matches) {
+    $("replay").textContent = after ? "Before" : "After";
+    if (after) {
+      $("demoLine").style.transform = destination;
+      $("direction").remove();
+      $("depart")?.remove();
+    }
+    return;
+  }
+  $("replay").textContent = "Replay";
+  const timing = { fill: "forwards", easing: "ease-in-out" };
+  $("direction").animate([{ opacity: 1 }, { opacity: 0 }], {
+    ...timing,
+    delay: 950,
+    duration: 180,
+  });
+  $("demoLine").animate(
+    [{ transform: "translate(0,0)" }, { transform: destination }],
+    { ...timing, delay: 1130, duration: 800 },
+  );
+  $("depart")?.animate([{ opacity: 1 }, { opacity: 0 }], {
+    ...timing,
+    delay: 1560,
+    duration: 370,
+  });
+}
 
 const points = cells.map(([q, r]) => [(q + r / 2) * 58, r * 50.23]);
 const hex = (r) =>
@@ -247,7 +324,7 @@ function render() {
   $("panel").innerHTML =
     `<small>${label}</small>` +
     (room && !room.ready
-      ? `<h2>Invite a rival</h2><p>Share this code or send the link. Black starts when White joins.</p><h2>${room.code}</h2>${button("copy", "Copy invite link", "wide primary")}`
+      ? `<h2>Invite a rival</h2><p>Share this 6-digit code or send the link. Black starts when White joins.</p><h2>${room.code}</h2>${button("copy", "Copy invite link", "wide primary")}`
       : `<h2 aria-live="polite">${title}</h2><p>${result ? result[1] : threat ? "All beacons occupied! Break the hold this turn." : room && room.side !== turn ? "Waiting for your opponent…" : "Tap 1–3 in a line, then tap an arrow."}</p>
     <div class="scores">${score}</div><small>Move ${ply + (result ? 0 : 1)} · Ejections</small>
     ${result ? button("again", room ? "Rematch · swap sides" : "Play again", "wide primary") : ""}`) +
@@ -267,13 +344,13 @@ function render() {
 }
 function join(code) {
   $("panel").innerHTML =
-    `<small>Player two</small><h2>Join a room</h2><form><input class="wide" required maxlength="6" minlength="6" aria-label="Room code" placeholder="Room code" autocomplete="off"><button class="wide primary">Join game</button></form>${button("cancel", "Cancel", "wide link")}`;
+    `<small>Player two</small><h2>Join a room</h2><form><input class="wide" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" aria-label="Room code" placeholder="6-digit code" autocomplete="off"><button class="wide primary">Join game</button></form>${button("cancel", "Cancel", "wide link")}`;
   const field = document.querySelector("input");
   field.value = code;
   field.focus();
   document.querySelector("form").onsubmit = (e) => {
     e.preventDefault();
-    const code = field.value.trim().toUpperCase();
+    const code = field.value.trim();
     submit("join", { code, token: localStorage["seat-" + code] });
   };
   $("cancel").onclick = () => location.assign(location.pathname);
@@ -359,7 +436,7 @@ async function submit(type, extra = {}) {
 }
 update(state);
 const invite = new URLSearchParams(location.search).get("room");
-if (/^[A-Z2-9]{6}$/.test(invite)) {
+if (/^[0-9]{6}$/.test(invite)) {
   join(invite);
   if (localStorage["seat-" + invite])
     submit("join", { code: invite, token: localStorage["seat-" + invite] });

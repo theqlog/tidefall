@@ -1,10 +1,10 @@
 # Tidefall
 
-A two-player marble duel with ten opening formations and three beacons. Black goes first. Eject six marbles or control all three beacons at the start of your turn. Tap How to play for details.
+A two-player marble duel with ten opening formations and three beacons. Black goes first. Eject six marbles or control all three beacons at the start of your turn. Tap How to play for replayable SVG examples of sliding, sidestepping and pushing. Reduced motion uses before and after views.
 
 ## Run locally
 
-Use Node 24.3+ and run `npm ci`, `npm test`, then `npm start`. Open http://127.0.0.1:3007/ for pass and play or online rooms. Use separate browser profiles or devices for opposing seats. A room link invites the first guest to White. Reload the same URL in the same browser to recover your seat.
+Use Node 24.3+ and run `npm ci`, `npm test`, then `npm start`. Open http://127.0.0.1:3007/ for pass and play or online rooms. Use separate browser profiles or devices for opposing seats. Share the six-digit code or copy the invite link. A room link invites the first guest to White. Reload the same URL in the same browser to recover your seat.
 
 ## Team demo
 

@@ -313,3 +313,50 @@ input {
     opacity: 0;
   }
 }
+
+#lessons,
+.demo-footer {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#lessons button,
+#replay {
+  padding: 10px 4px;
+  font-size: 14px;
+  min-height: 42px;
+}
+#lessons button {
+  flex: 1;
+}
+#lessons [aria-pressed="true"] {
+  background: var(--accent);
+  color: #071c27;
+}
+#demo {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  background: linear-gradient(#22616a, #123f4c);
+  margin: 12px 0;
+}
+.demo-footer {
+  font-size: 14px;
+  line-height: 1.4;
+  justify-content: space-between;
+  min-height: 62px;
+  border-bottom: 1px solid #a3dace33;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+#replay {
+  min-width: 72px;
+  color: var(--accent);
+}
+dialog {
+  padding: clamp(16px, 5vw, 28px);
+  overscroll-behavior: contain;
+}
+dialog h2 {
+  margin-bottom: 18px;
+}

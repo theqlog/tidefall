@@ -29,10 +29,7 @@ function action({ code, token, type, id, line, d, version }) {
     if (!Number.isInteger(id) || !setups[id] || rooms.size >= 2000)
       throw Error("Cannot open room.");
     do {
-      code = Array.from(
-        { length: 6 },
-        () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[randomInt(32)],
-      ).join("");
+      code = String(randomInt(100000, 1000000));
     } while (rooms.has(code));
     token = randomUUID();
     r = { tokens: [token], state: start(id), version: 0 };

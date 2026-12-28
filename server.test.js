@@ -30,6 +30,7 @@ test("room seats, Pusher invalidation, turn ownership and stale writes", async (
   }
   const black = await post({ type: "create", id: 0 });
   const { code, token } = black;
+  assert.match(code, /^[0-9]{6}$/);
   assert.equal(black.ready, false);
   assert.ok(!JSON.stringify(black).includes("test-secret"));
   const white = await post({ type: "join", code });
