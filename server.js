@@ -1,3 +1,5 @@
+import { metrics } from "./stats.mjs";
+const stats = metrics("tidefall");
 import { createServer } from "node:http";
 import { randomInt, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -61,6 +63,7 @@ function action({ code, token, type, id, line, d, version }) {
     r.ready = r.tokens.length === 2;
     r.updated = Date.now();
     r.version++;
+    stats.online(r, type);
     if (push)
       push
         .trigger("tidefall-" + code, "refresh", {})
@@ -83,6 +86,7 @@ const files = new Map(
     "theme.css",
     "style.css",
     "app.js",
+    "report.js",
     "rules.js",
     "pusher.min.js",
   ].map((name) => [
@@ -96,6 +100,8 @@ const files = new Map(
 );
 export const server = createServer(async (req, res) => {
   const path = req.url.split("?")[0];
+  if (path === "/stat")
+    return stats.handle(req, res, [...rooms.values()].filter(r => !r.ready).length);
   res.setHeader("Cache-Control", "no-store");
   if (
     req.method === "POST" &&

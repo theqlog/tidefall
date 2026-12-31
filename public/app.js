@@ -1,3 +1,5 @@
+import { report } from "./report.js";
+let round;
 import {
   cells,
   near,
@@ -256,6 +258,10 @@ $("board").onkeydown = (e) => {
   }
 };
 function update(next) {
+  if (mode === "local") {
+    if (!next.ply) round = crypto.randomUUID?.();
+    report("tidefall", round, next.ply, !!next.result, 28 - next.board.filter(Boolean).length);
+  }
   const previous = state.board;
   const advance = next.ply === state.ply + 1;
   if (advance)
@@ -416,6 +422,7 @@ async function submit(type, extra = {}) {
       $("notice").textContent = "";
     if (room && room.version >= data.version) return;
     const initial = !room;
+    if (data.ready && !room?.ready) report("tidefall");
     room = data;
     mode = "online";
     localStorage["seat-" + room.code] = room.token;

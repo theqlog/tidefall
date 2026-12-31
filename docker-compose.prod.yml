@@ -1,6 +1,8 @@
 services:
   tidefall:
     build: .
+    environment:
+      STAT_PASSWORD: ${STAT_PASSWORD:-}
     ports:
       - "127.0.0.1:${TIDEFALL_PORT:-3007}:3007"
     init: true

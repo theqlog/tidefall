@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY public ./public
-COPY server.js ./
+COPY server.js stats.mjs ./
 ENV HOST=0.0.0.0 PORT=3007
 USER node
 EXPOSE 3007
